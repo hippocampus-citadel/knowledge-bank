@@ -1,6 +1,14 @@
 # DECISION PROJECT
 
-> Terakhir diperbarui: 2026-11-21
+> Terakhir diperbarui: 2026-11-28
+
+## DECISION UPDATE untuk [CLAUDE @w30 (2026-11-28 19:41)]
+- Keputusan baru (+ alasan 1 kalimat):
+  1. Bentuk gate final F3 (Tn < 0,05646 ATAU kecerahan < 49), hanya untuk foto oklusal, status tervalidasi di val saja; alasan: lolos aturan terkunci, sedangkan F1 gagal (FPR 0,496) pada foto gelap yang masih aman.
+  2. Koreksi gelap (gamma, CLAHE) dikeluarkan dari aplikasi; alasan: E-B gagal menurut aturan terkunci.
+  3. Semua proses training dijalankan dengan 3 seed (0, 1, 2); alasan: konsistensi dan dasar margin 0,01 (SD antar-seed 0,0051). Catatan: E1 seed 2 tidak perlu karena E1 sudah gagal.
+  4. Cakupan keputusan 21 November tetap berlaku (oklusal digate; view lain diproses tanpa gate); keinginan pengguna agar semua view valid belum menjadi keputusan perubahan.
+  5. Protokol skrip Colab: skrip berupa berkas .py yang diunggah ke /content; sel pelaksana memakai pola exec(open("/content/<skrip>.py").read()); z = <fungsi>(); files.download(z); sebelum skrip, nyatakan perlu tidaknya salinan template, GPU atau CPU, dan dasar tiap ambang buatan (diwarisi, dipilih data, atau pilihan Claude). Skrip lama yang bergantung pada SEL 1 menimbulkan galat; skrip baru cukup SEL 0 dan meniru pola robustness_eval.py. Jangan membuat ulang skrip bila pengguna hanya menanyakan namanya.
 
 ## DECISION UPDATE untuk [CLAUDE @w30 (2026-11-21 11:27)]
 - Keputusan baru (+ alasan 1 kalimat):

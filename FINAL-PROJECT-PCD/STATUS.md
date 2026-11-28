@@ -1,41 +1,53 @@
 # STATUS PROJECT
 
-> Terakhir diperbarui: 2026-11-21
+> Terakhir diperbarui: 2026-11-28
 
-**`[CLAUDE @w30 (2026-11-21)]`**
+**`[CLAUDE @w30 (2026-11-28)]`**
 
 ## Saat ini
 - Sedang berjalan / terhambat:
-  - E-B siap dijalankan user (GPU T4); hasil belum ada.
-  - Dua cek val yang tersisa untuk gate ketajaman: (a) tingkat tolak Tenengrad per view (Mandibular vs Maxillary) dari nilai_per_gambar.csv; (b) melihat 4-8 foto bersih yang ditolak (bukti nyata dan figur laporan).
-  - Backend dan service model belum jalan; modul quality_gate.py belum dibuat (ditunda; user memilih E-B dulu).
-  - Pesan lanjutan ke dokter gigi (opsional) belum dikirim.
-  - Tidak ada hambatan eksternal selain menunggu jawaban/hasil di atas.
+  1. Hasil Colab gate_bentuk_out.zip dan gate_f3_out.zip: status pengunduhan tidak diketahui karena runtime sempat hilang. Skrip deterministik dan dapat dijalankan ulang (di bawah 2 menit, CPU). Nilai T_n eksak tidak tersimpan (dibulatkan 5 desimal; verifikasi 10 dari 330 tetap cocok).
+  2. Anggaran GPU tersisa belum diketahui; ini menentukan kelayakan baseline 164 epoch + early stopping 3 seed.
+  3. Backend, service model, laporan, PPT, dan video belum dimulai. Tenggat 7 Desember 2026.
 
 ## Langkah berikutnya
 - Langkah berikutnya (urut prioritas):
-  1. Jalankan E-B (val saja), kirim teks keluaran (tabel mAP50, baris Kewajaran, verdict) ke Claude untuk tafsir. Jika gagal atau netral: hapus koreksi gelap dari aplikasi dan laporkan sebagai hasil negatif.
-  2. Cek per view Tenengrad dan lihat foto bersih yang ditolak (val).
-  3. Buat quality_gate.py (Tenengrad <1134,018 ditolak; hanya foto oklusal; keluaran diterima/ditolak + alasan) dan serahkan ke backend; backend dan service model (usul baseline raw seed 0).
-  4. Aturan kecerahan: bila ada gate kecerahan/penolakan gelap berat, kalibrasi di val; TIDAK terkonfirmasi test (test sudah dipakai untuk ketajaman). Putuskan apakah test dipakai sekali lagi dengan catatan terbuka.
-  5. Opsional: E-C (strata fraksi pantulan, piksel gelap, bayangan per view untuk menjelaskan Maxillary lebih lemah); tabel sensitivitas aturan (TPR 0,70-0,90; batas bahaya 0,01-0,03); analisis area terdeteksi (segmentasi warna + morfologi di dalam kotak, hanya alat bantu visual tanpa klaim akurasi).
-  6. Laporan: figur sebelum-sesudah (contoh_sebelum_sesudah.png dari E-A, eb_contoh_sebelum_sesudah.png dari E-B), makalah IEEE, PPT, video <=10 menit; target selesai sebelum 7 Des 2026 (jadwal usulan: 22-25 Nov gate+service; 26-29 Nov integrasi dan uji akhir; 30 Nov-2 Des makalah/PPT; 3-4 Des video; 5-6 Des cadangan).
-  7. Pastikan Wafi menguasai konsep PCD yang dipakai (ruang warna, konvolusi Sobel/Laplacian, FFT, CLAHE/histogram, morfologi, ambang dan komponen terhubung) untuk penilaian individu.
-  8. Perbarui DECISION.md, STATUS.md, INDEX.md (termasuk bagian Batasan: tenggat final) dan simpan semua skrip ke Drive/repo.
+  1. Serahkan quality_gate.py ke backend beserta catatan butir 4 di atas.
+  2. Catat F3, tiga ambang beserta asalnya, harga F3, dan masukan dosen terbaru di DECISIONS.md.
+  3. Putuskan konfirmasi test untuk F3: satu kali, dicatat di DECISIONS.md sebelum dijalankan (sah karena F3 bentuk baru; aturan "test satu kali" milik E-A), atau laporkan hanya tervalidasi di val.
+  4. Klarifikasi ke dosen makna "dataset penuh" untuk gate (semua view, semua split, atau keduanya); bila diterima, laporkan hasil gate pada semua gambar tanpa penyetelan ulang (CPU).
+  5. Putuskan baseline 164 epoch + early stopping (nilai patience, 3 seed, cek GPU tersisa); pertimbangkan simulasi ES dari results.csv seed 1 dan jadikan baseline ini pembanding setara paper, sementara ablasi 50 epoch dipertahankan.
+  6. Pilih bobot model aplikasi dan catat di DECISIONS.md.
+  7. Laporan: tampilkan isi gate (abu-abu, peta Sobel, skor terhadap ambang, histogram kecerahan, contoh sebelum/sesudah degradasi), narasi evaluasi empiris, dan keterbatasan.
 
 ## Pertanyaan terbuka
 - Pertanyaan terbuka:
-  - Hasil E-B (lolos, gagal, atau netral)?
-  - Apakah gate Tenengrad adil antara Mandibular dan Maxillary (cek per view belum dijalankan)? Apakah foto bersih yang ditolak memang buram?
-  - Model aplikasi: setujukah baseline raw seed 0? Apakah usulan menutup eksplorasi preprocessing yang dilatih disetujui tim?
-  - Gate kecerahan: dikalibrasi val saja (tidak terkonfirmasi test) atau memakai test sekali lagi dengan catatan terbuka?
-  - Bagaimana memvalidasi gate pada foto buram HP nyata (belum ada data)? Bagaimana aplikasi menegakkan "foto oklusal" (petunjuk saja atau klasifikasi sudut)?
-  - Apakah 7 Des 2026 berlaku untuk semua luaran (aplikasi, PPT, video, makalah) atau hanya sebagian? (Jawaban user langsung saat review snapshot {ditulis user}: Ya)
-  - Apakah dokter gigi bersedia menjelaskan ciri pembeda noda vs karies awal dan boleh dicantumkan namanya? (Jawaban user langsung saat review snapshot {ditulis user}: pembeda sudah dijelaskan di chat private message, untuk nama dibuat anonim saja)
-  - Dua gambar val berlabel di luar batas: sumber belum diperiksa (lama). Anggaran GPU tersisa belum diketahui (lama).
-  - Verifikasi lama yang masih terbuka: kode _specular E2 identik dengan specular_mask (hanya relevan bila E2 dilatih).
+  1. Apakah "dataset penuh" dari dosen berarti semua view, semua split, atau keduanya?
+  2. Berapa jam GPU yang tersisa, dan berapa nilai patience untuk early stopping?
+  3. Apakah konfirmasi test untuk F3 diambil (satu kali) atau cukup val saja?
+  4. Bobot mana untuk model aplikasi (raw seed 0 atau lainnya)?
+  5. Apakah judul resmi perlu disesuaikan karena belum ada teknik yang menaikkan mAP (judul tertulis final di DECISIONS.md; perubahan perlu disepakati tim)?
+  6. Apakah tinjauan 20-30 FP pada foto retraktor perlu dilakukan untuk melapisi alasan tidak memakai split tanpa retraktor?
 
 ## Riwayat 
+- Selesai sesi ini:
+  1. E-B (koreksi gelap, val, 3 seed E0b): gamma dan CLAHE GAGAL menurut aturan terkunci. mAP50 val rata-rata: bersih 0,9141; gelap x0,25 tanpa koreksi 0,8360; derau k0,25 0,8720; derau k0,10 0,6024. Perubahan gamma pada k0,25 per seed: +0,0008 / -0,0010 / -0,0123; CLAHE merugikan di hampir semua kondisi realistis (hingga -0,217). Koreksi gelap dikeluarkan dari aplikasi dan dilaporkan sebagai hasil negatif. Model rapuh terhadap derau cahaya redup, dan koreksi citra yang diuji tidak memperbaikinya.
+  2. Kalibrasi gate kecerahan (gate_kecerahan.py; val oklusal 330 gambar; bobot E0b 3 seed; gelap linear x0,8 sampai x0,2). mAP50 rata-rata: bersih 0,9232; x0,6 0,9221; x0,4 0,9175; x0,35 0,9109; x0,3 0,9014; x0,25 0,8697; x0,2 0,6806. Berbahaya (turun >0,02) mulai x0,3 (rata-rata 0,0219; seed terkecil 0,0149). Ambang kecerahan terbaik 49 (Youden J, margin 0,02; TPR 0,980; FPR 0,037; rentang valid 44-56; margin 0,01 memberi 56, margin 0,03 memberi 42).
+  3. Penentuan bentuk gate (CPU, val oklusal 330 gambar, 15 kondisi; gate_bentuk.py dan gate_f3.py; aturan dikunci sebelum hasil). LOLOS = TPR_blur >= 0,80 dan TPR_gelap >= 0,80 dan FPR <= 0,20. Definisi: berbahaya blur = blur_s2, blur_s4, gerak_11, gerak_21; berbahaya gelap = x0,3, x0,25, x0,2; sisanya aman. Tenengrad = rata-rata (Gx^2+Gy^2), Sobel ksize 3, abu-abu lebar 640 INTER_AREA (identik dengan sharpness_study.py E-A).
+     - F1 (Tenengrad < 1134,018 saja): TPR_blur 0,853; TPR_gelap 1,000; FPR 0,496; GAGAL. Penyebab: Tenengrad turun kira-kira s^2 saat foto digelapkan sehingga foto gelap yang masih aman ditolak (x0,6 61,2%; x0,5 93,9%; x0,4 99,4%). Gate kecerahan redundan pada F1 (hasil F2 identik dengan F1).
+     - F3 = Tn < 0,05646 ATAU kecerahan < 49, dengan Tn = Tenengrad / (rata-rata abu-abu)^2 (invarian terhadap pengecilan kecerahan linear; median Tn gelap 0,128-0,134 vs bersih 0,127). T_n dipilih dengan prosedur E-A (J terbesar pada blur/gerak saja). Hasil: TPR_blur 0,889; TPR_gelap 0,981; FPR 0,110; foto bersih oklusal ditolak 10 dari 330 (3,0%; F1: 4). LOLOS.
+     - Harga F3: blur sigma 1 (aman) ditolak 27,3% (F1 17,0%); gerak 5 ditolak 20,9% (F1 11,2%); J pada blur turun dari 0,756 menjadi 0,718. Sensitivitas ambang kecerahan: 42 gagal (TPR_gelap 0,740), 56 gagal (FPR 0,217), hanya 49 yang lolos. T_n dipilih dan dievaluasi pada val yang sama; test BELUM dipakai untuk F3.
+     - Informasi per view (foto bersih, val, hanya deskriptif): Tenengrad < 1134,018 menolak Frontal 0%, Mandibular 0%, Maxillary_Occlusal 2,4%, Left_Lateral 22,4%, Right_Lateral 27,9%.
+  4. quality_gate.py (versi F3-v1) selesai: periksa_kualitas(img_bgr, oklusal=True) mengembalikan status (diterima / ditolak / belum_divalidasi untuk view lain), alasan (terlalu_gelap, kurang_tajam), pesan pengguna, dan metrik. verifikasi_val() dijalankan pengguna: 10 dari 330 ditolak, OK. Siap diserahkan ke backend dengan catatan: input BGR uint8 (bukan RGB); T_TN 0,05646, T_BRI 49, dan lebar kerja 640 tidak boleh diubah.
+  5. Diskusi cakupan: pengguna ingin semua view diterima dan valid. Kesimpulan: desain keputusan 21 November sudah menerima semua view (non-oklusal diproses dan berlabel belum divalidasi, tidak ditolak). Validasi view lain tidak dapat dibuktikan karena hanya sekitar 29 kotak lesi di luar view oklusal pada val (872 - 843) dan E-A tidak menemukan ukuran ketajaman yang lolos pada cakupan semua view.
+  6. Penilaian kecukupan teknik PCD terhadap rubrik (REQUIREMENTS.md dan umpan balik proposal 5 November): kuat pada kedalaman analisis per tahap (CLAHE, gamma, Laplacian, FFT, re-blur, uji ketahanan) dan cakupan konsep kuliah. Celah: tahap PCD yang terlihat di aplikasi tipis; judul "meningkatkan deteksi" belum didukung hasil (tidak ada teknik yang menaikkan mAP); kontribusi preprocessing adaptif di proposal tidak masuk hasil akhir. Saran (belum dikerjakan): tampilkan isi gate di aplikasi dan laporan, narasikan kontribusi sebagai evaluasi empiris plus gate, dan (opsional) satu eksperimen manfaat gate (mAP semua foto vs foto yang lolos gate pada val campuran).
+  7. Ringkasan untuk konsultasi akhir dengan dosen disusun (umpan balik 5 November, replikasi parsial [8], kebocoran split benchmark, baseline v2, E0b, E1, uji ketahanan, gate, risiko, pertanyaan untuk dosen).
+  8. Koreksi klaim lisan: uji gate memakai seluruh foto oklusal val (330) untuk kalibrasi dan seluruh foto oklusal test (328, hanya gate Tenengrad, TPR 0,874, FPR 0,128), bukan "beberapa foto"; seluruh kondisi buram dan gelap adalah degradasi sintetis, foto ponsel nyata belum ada.
+  9. Perbandingan baseline dengan paper [8] (P 0,828; R 0,807; mAP50 0,841; definisi dan split tidak diketahui): TIDAK dapat dibandingkan langsung. Replikasi (split benchmark bocor, 164 epoch, 1 seed), test: multi-kelas 0,771, satu kelas 0,911. Baseline v2 (50 epoch), test: multi-kelas sekitar 0,70-0,71, satu kelas 0,898-0,902. Bila paper multi-kelas, kita lebih rendah; bila satu kelas, kita lebih tinggi. Kelas minoritas (d, susu) hanya 36 instance di val dan membuat multi-kelas tidak stabil.
+  10. Klarifikasi istilah: "split tanpa retraktor" = dataset_split (hanya foto tanpa retraktor, untuk model foto awam), tidak jadi dipakai; BUKAN ROI/U-Net. Dukungan alasan: dari 30 FP berkeyakinan tertinggi (seed 0, val) semuanya di gigi, tetapi catatan STATUS tidak menyebut retraktor secara eksplisit; foto dengan retraktor tetap sekitar 0,02 lebih rendah di ketiga seed (penyebab belum dianalisis). Jangan mengklaim retraktor tidak berpengaruh. Tinjauan 20-30 FP khusus foto retraktor opsional.
+  11. Model aplikasi: tetap YOLOv8s tanpa preprocessing (tidak ada varian yang menaikkan mAP). Pemilihan bobot (usulan baseline raw seed 0: val 0,9178, test 0,9021, md5 aa7628bbc7ecdc19f000a5ba0f18e6ac) belum diputuskan. Gate dan uji ketahanan dikalibrasi dengan bobot E0b 50 epoch (selisih mAP dengan raw seed 0 kurang dari 0,002); catat sebagai keterbatasan.
+  12. Masukan dosen terbaru pada konsultasi: (a) pengujian gate sebaiknya memakai dataset penuh; (b) baseline tetap 164 epoch dengan early stopping. Analisis awal untuk (b): patience bawaan Ultralytics (100) tidak akan terpicu karena epoch terbaik run 164 epoch ada di sekitar 103 menurut STATUS; agar berpengaruh patience harus di bawah sekitar 60 (30-50 adalah pilihan tanpa dasar kuat); jadwal learning rate tetap 164 epoch sehingga best.pt kemungkinan sama dan penghematan kecil; efek ES pada seed 1 dapat disimulasikan dari results.csv tanpa melatih ulang (labeli sebagai simulasi); baseline 164 epoch 3 seed sekitar 6 jam GPU per run (perkiraan dari 130,8 detik/epoch); ablasi E0b/E1 (50 epoch) tidak lagi berpasangan dengan baseline itu.
+
 - Selesai sesi ini:
   (Metrik acuan: val mAP50 single_cls=True. Test hanya sekali per komponen. Skrip di bawah dibuat Claude di chat dan BELUM ada di repo; simpan ke Drive/repo.)
   1. Verifikasi CSV E0b (pre_identity_result.csv, 3 seed): nilai test single_cls seed 0/1/2 = 0,9036 / 0,8978 / 0,8999; val 0,9191 / 0,9142 / 0,9089 (rata-rata 0,9141, SD 0,0051). Item "test seed 0 dan 1 belum terverifikasi" TERTUTUP. Subset test: tanpa retraktor 0,9138 / 0,9108 / 0,9133; dengan retraktor 0,8951 / 0,8902 / 0,8864. DECISION.md sudah memuat E1 gagal, kalibrasi E2, uji ketahanan, aturan 0,02 (dinyatakan user).
